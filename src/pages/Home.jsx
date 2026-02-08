@@ -8,6 +8,8 @@ import Projects3D from "../components/Projects3D";
 import Contact from "../components/Contact";
 import Section from "../components/Section";
 
+
+
 /* 🔥 PARTICLE CURSOR */
 import ParticlesCursor from "../components/ParticlesCursor";
 
@@ -75,6 +77,36 @@ export default function Home() {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  /* ================= MOBILE FIX FOR EDUCATION TIMELINE (ADDED ONLY) ================= */
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const style = document.createElement("style");
+    style.innerHTML = `
+      @media (max-width: 640px) {
+        #education {
+          padding-left: 1rem !important;
+          padding-right: 1rem !important;
+        }
+
+        #education * {
+          max-width: 100% !important;
+          box-sizing: border-box !important;
+        }
+
+        body {
+          overflow-x: hidden !important;
+        }
+      }
+    `;
+    document.head.appendChild(style);
+
+    return () => {
+      document.head.removeChild(style);
+    };
+  }, []);
+  /* ================================================================================ */
 
   return (
     <ErrorBoundary>

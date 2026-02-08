@@ -4,6 +4,7 @@ import Home from "./pages/Home";
 import Navbar from "./components/Navbar";
 import Projects from "./pages/Projects";
 import Resume from "./pages/Resume";
+import Activities from "./pages/Activities"; // ✅ ADDED
 
 /* 🔥 Cursor Glow */
 function CursorGlow() {
@@ -48,6 +49,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/projects" element={<Projects />} />
+            <Route path="/activities" element={<Activities />} /> {/* ✅ ADDED */}
             <Route path="/resume" element={<Resume />} />
           </Routes>
         </PageWrapper>

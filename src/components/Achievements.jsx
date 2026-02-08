@@ -55,11 +55,11 @@ export default function Achievements() {
                 <div className="text-4xl text-purple-400">🏆</div>
                 <div>
                   <h3 className="text-lg font-semibold text-gray-100">
-                    AI & Machine Learning Certifications
+                    Generative AI &  Certifications
                   </h3>
                   <p className="mt-2 text-gray-300">
-                    Completed multiple online certifications in AI, Machine Learning,
-                    and Data Science fundamentals.
+                    Completed a Generative AI Course, gaining foundational 
+                    knowledge in large language models, prompt engineering, and real-world AI applications.
                   </p>
                 </div>
               </div>
@@ -77,11 +77,11 @@ export default function Achievements() {
                 <div className="text-4xl text-purple-400">🚀</div>
                 <div>
                   <h3 className="text-lg font-semibold text-gray-100">
-                    Technical Project Recognition
+                    Tata Quiz Challenge – Participant
                   </h3>
                   <p className="mt-2 text-gray-300">
-                    Recognized for developing real-world AI-based projects such as
-                    intelligent chatbots and data-driven applications.
+                    Participated in the Tata Quiz, gaining exposure to
+                   competitive problem-solving, analytical thinking, and time-bound aptitude challenges.
                   </p>
                 </div>
               </div>
