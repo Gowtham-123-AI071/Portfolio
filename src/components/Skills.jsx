@@ -1,131 +1,124 @@
+import {
+  FaBrain,
+  FaCode,
+  FaDocker,
+  FaGitAlt,
+  FaGithub,
+  FaJava,
+  FaNodeJs,
+  FaPython,
+  FaReact,
+} from "react-icons/fa";
+import {
+  SiC,
+  SiCelery,
+  SiCplusplus,
+  SiCss3,
+  SiFastapi,
+  SiFlask,
+  SiHtml5,
+  SiJavascript,
+  SiJsonwebtokens,
+  SiLangchain,
+  SiMysql,
+  SiOpenai,
+  SiPostgresql,
+  SiPostman,
+  SiRedis,
+} from "react-icons/si";
+import { TbApi } from "react-icons/tb";
+import { VscVscode } from "react-icons/vsc";
+import { skillGroups } from "../data/skills";
 import GlassCard from "./GlassCard";
-import { motion } from "framer-motion";
+import SectionHeader from "./SectionHeader";
+
+const SKILL_ICONS = {
+  Java: FaJava,
+  Python: FaPython,
+  C: SiC,
+  "C++": SiCplusplus,
+  FastAPI: SiFastapi,
+  Flask: SiFlask,
+  "Node.js": FaNodeJs,
+  "REST APIs": TbApi,
+  JWT: SiJsonwebtokens,
+  Celery: SiCelery,
+  PostgreSQL: SiPostgresql,
+  MySQL: SiMysql,
+  Redis: SiRedis,
+  React: FaReact,
+  JavaScript: SiJavascript,
+  HTML: SiHtml5,
+  CSS: SiCss3,
+  OpenAI: SiOpenai,
+  LLaMA: FaBrain,
+  "Machine Learning": FaBrain,
+  LangChain: SiLangchain,
+  Git: FaGitAlt,
+  GitHub: FaGithub,
+  Docker: FaDocker,
+  Postman: SiPostman,
+  "VS Code": VscVscode,
+};
+
+const ACCENT_STYLES = {
+  green: {
+    heading: "text-terminal-green",
+    badge: "border-terminal-green/30 hover:border-terminal-green/70 hover:bg-terminal-green/10",
+    icon: "text-terminal-green",
+  },
+  cyan: {
+    heading: "text-terminal-cyan",
+    badge: "border-terminal-cyan/30 hover:border-terminal-cyan/70 hover:bg-terminal-cyan/10",
+    icon: "text-terminal-cyan",
+  },
+  magenta: {
+    heading: "text-terminal-magenta",
+    badge: "border-terminal-magenta/30 hover:border-terminal-magenta/70 hover:bg-terminal-magenta/10",
+    icon: "text-terminal-magenta",
+  },
+};
 
 export default function Skills() {
   return (
-    <section id="skills" className="max-w-6xl mx-auto px-6 py-28">
-      
-      {/* Title */}
-      <h2 className="text-4xl font-bold mb-16 text-purple-500">
-        Skills
-      </h2>
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-20 sm:py-24">
+      <SectionHeader
+        index="02"
+        command="ls ./skills --grouped"
+        title="Technical Skills"
+        subtitle="Core languages, backend frameworks, data stores, frontend tools, and applied AI stack."
+      />
 
-      {/* Grid */}
-      <div className="grid md:grid-cols-2 gap-10">
-
-        {/* Programming Languages */}
-        <GlassCard>
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-            viewport={{ once: true }}
-          >
-            <h3 className="text-2xl font-semibold text-blue-400 mb-6">
-              Programming Languages
-            </h3>
-
-            <div className="flex flex-wrap gap-4">
-              {["Python", "C", "C++", "Java"].map(skill => (
-                <span
-                  key={skill}
-                  className="px-5 py-2 rounded-full text-lg font-semibold
-                             bg-blue-500/20 text-blue-300
-                             border border-blue-400/40
-                             shadow-[0_0_15px_rgba(59,130,246,0.6)]"
-                >
-                  {skill}
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {skillGroups.map((group) => {
+          const style = ACCENT_STYLES[group.accent] || ACCENT_STYLES.green;
+          return (
+            <GlassCard key={group.category}>
+              <h3 className={`font-mono text-base font-bold mb-4 flex items-center justify-between ${style.heading}`}>
+                <span>{group.category}</span>
+                <span className="text-xs text-gray-400 font-normal">
+                  [{group.items.length}]
                 </span>
-              ))}
-            </div>
-          </motion.div>
-        </GlassCard>
+              </h3>
 
-        {/* Frontend */}
-        <GlassCard>
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-            viewport={{ once: true }}
-          >
-            <h3 className="text-2xl font-semibold text-pink-400 mb-6">
-              Frontend Development
-            </h3>
-
-            <div className="flex flex-wrap gap-4">
-              {["HTML", "CSS", "JavaScript"].map(skill => (
-                <span
-                  key={skill}
-                  className="px-5 py-2 rounded-full text-lg font-semibold
-                             bg-pink-500/20 text-pink-300
-                             border border-pink-400/40
-                             shadow-[0_0_15px_rgba(236,72,153,0.6)]"
-                >
-                  {skill}
-                </span>
-              ))}
-            </div>
-          </motion.div>
-        </GlassCard>
-
-        {/* Backend */}
-        <GlassCard>
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-            viewport={{ once: true }}
-          >
-            <h3 className="text-2xl font-semibold text-emerald-400 mb-6">
-              Backend & Databases
-            </h3>
-
-            <div className="flex flex-wrap gap-4">
-              {["Node.js", "Flask", "MySQL"].map(skill => (
-                <span
-                  key={skill}
-                  className="px-5 py-2 rounded-full text-lg font-semibold
-                             bg-emerald-500/20 text-emerald-300
-                             border border-emerald-400/40
-                             shadow-[0_0_15px_rgba(16,185,129,0.6)]"
-                >
-                  {skill}
-                </span>
-              ))}
-            </div>
-          </motion.div>
-        </GlassCard>
-
-        {/* AI & ML */}
-        <GlassCard>
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-            viewport={{ once: true }}
-          >
-            <h3 className="text-2xl font-semibold text-yellow-400 mb-6">
-              AI & Machine Learning
-            </h3>
-
-            <div className="flex flex-wrap gap-4">
-              {["Machine Learning", "LangChain"].map(skill => (
-                <span
-                  key={skill}
-                  className="px-5 py-2 rounded-full text-lg font-semibold
-                             bg-yellow-500/20 text-yellow-300
-                             border border-yellow-400/40
-                             shadow-[0_0_15px_rgba(234,179,8,0.6)]"
-                >
-                  {skill}
-                </span>
-              ))}
-            </div>
-          </motion.div>
-        </GlassCard>
-
+              <div className="grid grid-cols-2 gap-2.5">
+                {group.items.map((skill) => {
+                  const Icon = SKILL_ICONS[skill] || FaCode;
+                  return (
+                    <div
+                      key={skill}
+                      className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl border bg-[#04070a]/70 text-gray-200 text-xs sm:text-sm font-medium transition-colors ${style.badge}`}
+                    >
+                      <Icon aria-hidden="true" className={`shrink-0 text-base ${style.icon}`} />
+                      <span className="truncate">{skill}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </GlassCard>
+          );
+        })}
       </div>
-    </section>
+    </div>
   );
 }

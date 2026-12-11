@@ -1,147 +1,76 @@
 import { education } from "../data/education";
-import GlassCard from "./GlassCard";
-import { motion } from "framer-motion";
+import SectionHeader from "./SectionHeader";
+import TimelineItem from "./TimelineItem";
+
+const ACCENTS = ["green", "cyan", "magenta"];
 
 export default function EducationTimeline() {
   return (
-    <section
-      id="education"
-      className="max-w-6xl mx-auto px-6 py-24"
-    >
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-20 sm:py-24">
+      <SectionHeader
+        index="05"
+        command="cat education.log"
+        title="Education"
+        subtitle="Academic background in Computer Science, Mathematics, and AI & Machine Learning."
+      />
 
-      {/* ================= EDUCATION HEADING ================= */}
-      <motion.h2
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        viewport={{ once: true }}
-        className="
-          inline-block
-          mb-16
-          px-10 py-4
-          bg-white
-          text-black
-          rounded-full
-          text-4xl
-          font-extrabold
-          shadow-[0_0_30px_rgba(255,255,255,0.7)]
-        "
-      >
-        Education
-      </motion.h2>
-
-      {/* ================= TIMELINE WRAPPER ================= */}
-      <div className="relative space-y-14">
-
-        {/* ================= VERTICAL LINE ================= */}
+      <div className="relative">
         <div
-          className="
-            absolute left-5 top-0 bottom-0 w-1.5
-            bg-gradient-to-b from-white via-blue-500 to-orange-400
-            rounded-full
-          "
-        ></div>
+          aria-hidden="true"
+          className="absolute left-3 sm:left-4 top-2 bottom-2 w-0.5 bg-gradient-to-b from-terminal-green via-terminal-cyan to-terminal-magenta/40"
+        />
 
-        {education.map((edu, i) => {
-
-          /* ================= DOT COLOR ================= */
-          const dotColor =
-            i === 0
-              ? "bg-white shadow-[0_0_18px_white]"
-              : i === 1
-              ? "bg-blue-500 shadow-[0_0_18px_rgba(59,130,246,1)]"
-              : "bg-orange-400 shadow-[0_0_18px_rgba(251,146,60,1)]";
-
-          /* ================= CARD COLOR ================= */
-          const glassTint =
-            i === 0
-              ? "bg-white/70 border-white/60"
-              : i === 1
-              ? "bg-yellow-500/90 border-yellow-700/60"
-              : "bg-orange-500/90 border-orange-400/60";
-
-          return (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, x: -40 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5, delay: i * 0.1 }}
-              viewport={{ once: true }}
-              className="relative pl-20 flex justify-center"
+        <div className="space-y-8">
+          {education.map((edu, i) => (
+            <TimelineItem
+              key={edu.title}
+              index={i}
+              accent={ACCENTS[i % ACCENTS.length]}
             >
-
-              {/* ================= CARD + DOT WRAPPER ================= */}
-              <div className="relative flex items-center">
-
-                {/* ================= TIMELINE DOT (PERFECT CENTER) ================= */}
-                <div
-                  className={`
-                    absolute -left-[44px]
-                    top-1/2 -translate-y-1/2
-                    w-6 h-6
-                    rounded-full
-                    border-4 border-black
-                    ${dotColor}
-                  `}
-                ></div>
-
-                {/* ================= GLASS CARD ================= */}
-                <GlassCard>
-                  <div
-                    className={`
-                      p-6
-                      rounded-2xl
-                      backdrop-blur-md
-                      border
-                      ${glassTint}
-                      w-[520px] md:w-[580px]
-                    `}
-                  >
-
-                    {/* ================= CONTENT ================= */}
-                    <div className="flex flex-col gap-3">
-
-                      {/* ================= LOGO ================= */}
-                      {edu.logo && (
-                        <div
-                          className="
-                            w-10 h-10
-                            rounded-lg
-                            bg-white
-                            flex items-center justify-center
-                            shadow-md
-                          "
-                        >
-                          <img
-                            src={edu.logo}
-                            alt={edu.place}
-                            className="w-8 h-8 object-contain"
-                          />
-                        </div>
-                      )}
-
-                      <p className="text-base font-extrabold text-black">
-                        {edu.place}
-                      </p>
-
-                      <h3 className="text-lg md:text-xl font-bold text-black">
-                        {edu.title}
-                      </h3>
-
-                      <p className="text-sm font-semibold text-black/90">
-                        {edu.year} • {edu.score}
-                      </p>
-
-                    </div>
-
+              <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                {edu.logo && (
+                  <div className="w-12 h-12 rounded-xl bg-white p-1.5 flex items-center justify-center shrink-0 border border-terminal-green/30">
+                    <img
+                      src={edu.logo}
+                      alt={`${edu.place} logo`}
+                      width={40}
+                      height={40}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-contain"
+                    />
                   </div>
-                </GlassCard>
-              </div>
+                )}
 
-            </motion.div>
-          );
-        })}
+                <div className="flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-mono text-xs sm:text-sm text-terminal-cyan font-semibold">
+                      {edu.place}
+                    </p>
+                    <span className="font-mono text-xs text-terminal-green bg-terminal-green/10 border border-terminal-green/30 px-2.5 py-0.5 rounded-md">
+                      {edu.year}
+                    </span>
+                  </div>
+
+                  <h3 className="mt-1 text-lg sm:text-xl font-bold text-white">
+                    {edu.title}
+                  </h3>
+
+                  <p className="mt-1 font-mono text-sm text-gray-200">
+                    Score: <span className="text-terminal-green font-semibold">{edu.score}</span>
+                  </p>
+
+                  {edu.highlights?.length > 0 && (
+                    <p className="mt-2 text-sm text-gray-400">
+                      {edu.highlights[0]}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </TimelineItem>
+          ))}
+        </div>
       </div>
-    </section>
+    </div>
   );
 }

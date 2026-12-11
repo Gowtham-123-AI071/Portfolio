@@ -1,152 +1,69 @@
 import { useState } from "react";
-import ParticlesCursor from "../components/ParticlesCursor"; // ✅ ADDED
+import { FaArrowLeft, FaDownload, FaEye, FaEyeSlash } from "react-icons/fa";
+import { Link } from "react-router-dom";
+import Footer from "../components/Footer";
+import GlassCard from "../components/GlassCard";
+import { profile } from "../data/profile";
 
 export default function Resume() {
-  const [downloading, setDownloading] = useState(false);
-  const [progress, setProgress] = useState(0);
-
-  const [showResume, setShowResume] = useState(false); // ✅ ADDED
-
-  const handleDownload = () => {
-    if (downloading) return;
-
-    setDownloading(true);
-    setProgress(0);
-
-    let value = 0;
-    const interval = setInterval(() => {
-      value += Math.random() * 15;
-      if (value >= 100) {
-        value = 100;
-        clearInterval(interval);
-
-        const link = document.createElement("a");
-        link.href = "/resume/Gowtham R_Resume.pdf";
-        link.download = "Gowtham R_Resume.pdf";
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-
-        setTimeout(() => {
-          setDownloading(false);
-          setProgress(0);
-        }, 600);
-      }
-      setProgress(Math.floor(value));
-    }, 180);
-  };
+  const [showPreview, setShowPreview] = useState(true);
 
   return (
     <>
-      {/* FORCE NAVBAR */}
-      <style>
-        {`
-          nav {
-            position: fixed !important;
-            top: 0;
-            left: 0;
-            width: 100%;
-            z-index: 9999;
-          }
-        `}
-      </style>
+      <main id="main-content" className="relative z-10 min-h-[calc(100vh-8rem)] pt-28 pb-20 px-4 sm:px-6">
+        <div className="max-w-5xl mx-auto">
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <Link
+                to="/"
+                className="inline-flex items-center gap-2 font-mono text-xs text-terminal-cyan hover:text-terminal-green transition-colors mb-3"
+              >
+                <FaArrowLeft aria-hidden="true" />
+                <span>cd ~/portfolio</span>
+              </Link>
+              <h1 className="text-3xl sm:text-4xl font-bold text-white">
+                <span className="text-terminal-green">&gt;</span> Resume
+              </h1>
+              <p className="mt-2 text-sm sm:text-base text-gray-300">
+                {profile.name} — {profile.title}
+              </p>
+            </div>
 
-      {/* ✅ CURSOR MOVEMENT */}
-      <ParticlesCursor />
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setShowPreview((prev) => !prev)}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-terminal-cyan/50 bg-terminal-cyan/10 text-terminal-cyan font-mono text-xs sm:text-sm font-semibold hover:bg-terminal-cyan/20 transition-colors"
+              >
+                {showPreview ? <FaEyeSlash aria-hidden="true" /> : <FaEye aria-hidden="true" />}
+                <span>{showPreview ? "Hide Preview" : "Preview PDF"}</span>
+              </button>
 
-      <div className="min-h-screen pt-32 px-6 bg-[#070B1A] text-white flex flex-col items-center relative overflow-hidden">
-
-{/* ================= EXTRA STRONG WHITE GLOW ================= */}
-
-        {/* Corner glow layers */}
-        <div className="absolute top-0 left-0 w-[520px] h-[520px] bg-white/35 blur-[160px] rounded-full -translate-x-1/2 -translate-y-1/2" />
-        <div className="absolute top-0 right-0 w-[520px] h-[520px] bg-white/35 blur-[160px] rounded-full translate-x-1/2 -translate-y-1/2" />
-        <div className="absolute bottom-0 left-0 w-[520px] h-[520px] bg-white/35 blur-[160px] rounded-full -translate-x-1/2 translate-y-1/2" />
-        <div className="absolute bottom-0 right-0 w-[520px] h-[520px] bg-white/35 blur-[160px] rounded-full translate-x-1/2 translate-y-1/2" />
-
-
-        {/* Soft vignette glow */}
-        <div className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              "radial-gradient(circle at center, rgb(0, 0, 0), transparent 65%)"
-          }}
-        />
-
-        {/* ============================================================ */}
-
-        {/* TITLE */}
-        <h1 className="text-5xl font-bold text-green-400 mb-3 relative z-10">
-          Resume
-        </h1>
-
-        <p className="text-gray-300 mb-10 relative z-10">
-          View or download my resume
-        </p>
-
-        {/* ACTION BUTTONS */}
-        <div className="flex flex-col sm:flex-row gap-6 items-center relative z-10">
-
-          {/* ✅ VIEW BUTTON — FIXED (NO NAVIGATION) */}
-          <button
-            type="button"
-            onClick={() => setShowResume(true)}
-            className="
-              px-8 py-3 rounded-xl
-              bg-purple-600 text-white font-semibold
-              hover:scale-105 transition
-              shadow-[0_0_20px_rgba(168,85,247,0.8)]
-            "
-          >
-            
-            View Resume
-          </button>
-
-          {/* DOWNLOAD BUTTON */}
-          <button
-            onClick={handleDownload}
-            className={`
-              relative px-10 py-3 rounded-xl
-              font-semibold text-black
-              transition-all duration-300
-              ${downloading
-                ? "bg-green-400"
-                : "bg-green-500 hover:scale-105"}
-              shadow-[0_0_25px_rgba(34,197,94,0.9)]
-            `}
-          >
-            {downloading ? "Downloading…" : "Download Resume"}
-
-            {downloading && (
-              <span
-                className="absolute left-0 bottom-0 h-[4px] bg-black/70 rounded-b-xl transition-all"
-                style={{ width: `${progress}%` }}
-              />
-            )}
-          </button>
-          
-        </div>
-
-        {/* PROGRESS TEXT */}
-        {downloading && (
-          <p className="mt-4 text-green-400 font-semibold relative z-10">
-            {progress}%
-          </p>
-        )}
-
-        {/* ✅ INLINE RESUME VIEWER */}
-        {showResume && (
-          <div className="mt-16 w-full max-w-5xl h-[85vh] rounded-2xl overflow-hidden border border-white/20 shadow-xl bg-white relative z-10">
-            <iframe
-              src="/resume/Gowtham R_Resume.pdf"
-              title="Resume"
-              className="w-full h-full"
-              frameBorder="0"
-            />
+              <a
+                href={profile.resumePath}
+                download={profile.resumeFileName}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-terminal-green text-terminal-bg font-mono text-xs sm:text-sm font-bold hover:shadow-neon-strong transition-shadow"
+              >
+                <FaDownload aria-hidden="true" />
+                <span>Download PDF</span>
+              </a>
+            </div>
           </div>
-        )}
 
-      </div>
+          {showPreview && (
+            <GlassCard className="p-3 sm:p-4">
+              <div className="w-full h-[78vh] rounded-xl overflow-hidden border border-terminal-green/25 bg-[#04070a]">
+                <iframe
+                  src={profile.resumePath}
+                  title="Gowtham R Resume PDF"
+                  className="w-full h-full"
+                />
+              </div>
+            </GlassCard>
+          )}
+        </div>
+      </main>
+      <Footer />
     </>
   );
 }

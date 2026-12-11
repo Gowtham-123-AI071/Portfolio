@@ -1,59 +1,74 @@
-import { useEffect } from "react";
-import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
-import Home from "./pages/Home";
+import { Suspense, lazy, useEffect } from "react";
+import { LazyMotion, MotionConfig, domAnimation } from "framer-motion";
+import { Route, BrowserRouter as Router, Routes } from "react-router-dom";
 import Navbar from "./components/Navbar";
-import Projects from "./pages/Projects";
-import Resume from "./pages/Resume";
-import Activities from "./pages/Activities"; // ✅ ADDED
+import Home from "./pages/Home";
 
-/* 🔥 Cursor Glow */
+const Resume = lazy(() => import("./pages/Resume"));
+
 function CursorGlow() {
   useEffect(() => {
-    const glow = document.getElementById("cursor-glow");
-    if (!glow) return;
+    if (typeof window === "undefined" || typeof document === "undefined") return;
 
-    const move = (e) => {
-      glow.style.left = `${e.clientX}px`;
-      glow.style.top = `${e.clientY}px`;
+    const isTouchOrReduced =
+      window.matchMedia("(hover: none), (pointer: coarse)").matches ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (isTouchOrReduced) return;
+
+    let frameId = null;
+    let latestX = window.innerWidth / 2;
+    let latestY = window.innerHeight / 2;
+
+    const commit = () => {
+      frameId = null;
+      document.documentElement.style.setProperty("--mx", `${latestX}px`);
+      document.documentElement.style.setProperty("--my", `${latestY}px`);
     };
 
-    window.addEventListener("mousemove", move);
-    return () => window.removeEventListener("mousemove", move);
+    const handleMouseMove = (e) => {
+      latestX = e.clientX;
+      latestY = e.clientY;
+      if (frameId === null) {
+        frameId = window.requestAnimationFrame(commit);
+      }
+    };
+
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
+    return () => {
+      window.removeEventListener("mousemove", handleMouseMove);
+      if (frameId !== null) window.cancelAnimationFrame(frameId);
+    };
   }, []);
 
-  return <div id="cursor-glow" className="cursor-glow"></div>;
-}
-
-/* 🔥 Disable background video outside Home */
-function PageWrapper({ children }) {
-  const location = useLocation();
-
-  useEffect(() => {
-    document.body.classList.toggle(
-      "disable-bg-video",
-      location.pathname !== "/"
-    );
-  }, [location.pathname]);
-
-  return children;
+  return <div aria-hidden="true" className="cursor-glow" />;
 }
 
 export default function App() {
   return (
-    <>
-      <CursorGlow />
-
-      <Router>
-        <Navbar />
-        <PageWrapper>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/projects" element={<Projects />} />
-            <Route path="/activities" element={<Activities />} /> {/* ✅ ADDED */}
-            <Route path="/resume" element={<Resume />} />
-          </Routes>
-        </PageWrapper>
-      </Router>
-    </>
+    <LazyMotion features={domAnimation}>
+      <MotionConfig reducedMotion="user">
+        <a href="#main-content" className="skip-link">
+          Skip to content
+        </a>
+        <CursorGlow />
+        <Router>
+          <Navbar />
+          <Suspense
+            fallback={
+              <div className="min-h-screen bg-[#04070a] flex items-center justify-center font-mono text-sm text-terminal-green">
+                Loading...
+              </div>
+            }
+          >
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/resume" element={<Resume />} />
+              <Route path="*" element={<Home />} />
+            </Routes>
+          </Suspense>
+        </Router>
+      </MotionConfig>
+    </LazyMotion>
   );
 }

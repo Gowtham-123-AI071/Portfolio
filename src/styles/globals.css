@@ -2,248 +2,173 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ================= BASE ================= */
-html, body {
+:root {
+  --bg-primary: #04070a;
+  --bg-surface: #0a0f0a;
+  --bg-card: rgba(10, 15, 10, 0.9);
+  --accent-green: #00ff41;
+  --accent-cyan: #00e5ff;
+  --accent-magenta: #ff2bd6;
+  --text-primary: #e6f4ea;
+  --text-muted: #9ca3af;
+  --border-neon: rgba(0, 255, 65, 0.22);
+  --mx: 50vw;
+  --my: 50vh;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+html,
+body {
   min-height: 100%;
+  overflow-x: clip;
 }
 
 body {
   margin: 0;
-  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont;
-  background: radial-gradient(circle at top, #0f172a 0%, #020617 60%);
-  color: #e5e7eb;
+  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  background:
+    radial-gradient(circle at 20% 0%, rgba(0, 255, 65, 0.08) 0%, transparent 45%),
+    radial-gradient(circle at 85% 15%, rgba(0, 229, 255, 0.06) 0%, transparent 40%),
+    linear-gradient(180deg, #04070a 0%, #0a0f0a 50%, #04070a 100%);
+  color: var(--text-primary);
   position: relative;
-  overflow-x: hidden;
+  line-height: 1.6;
 }
 
-/* ================= GLOBAL CYBER GRID (FULL SITE) ================= */
+/* Lightweight CSS terminal grid */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   background-image:
-    linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
-  background-size: 40px 40px;
+    linear-gradient(rgba(0, 255, 65, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 255, 65, 0.04) 1px, transparent 1px);
+  background-size: 44px 44px;
   pointer-events: none;
   z-index: 0;
 }
 
-/* ================= NEON GLOW ================= */
-.neon-glow {
-  box-shadow:
-    0 0 20px rgba(203, 161, 242, 0.388),
-    0 0 40px rgba(168,85,247,0.3);
-}
-
-/* ================= CAR LIGHT TRAILS ================= */
-@keyframes moveRight {
-  0% {
-    transform: translateX(-300px);
-    opacity: 0;
-  }
-  10% { opacity: 1; }
-  100% {
-    transform: translateX(130vw);
-    opacity: 0;
-  }
-}
-
-.car-trail {
-  position: absolute;
-  left: 0;
-  height: 3px;
-  width: 280px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(247, 85, 85, 0.9),
-    transparent
-  );
-  filter: blur(1px);
-  animation: moveRight 12s linear infinite;
-  opacity: 0.85;
-  z-index: 1;
-}
-
-.car-trail.delay {
-  animation-delay: 6s;
-  top: 65%;
-}
-
-/* ================= SOLAR SYSTEM ORBITS ================= */
-@keyframes orbitRotate {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.orbit-wrapper {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.orbit {
-  position: absolute;
-  border-radius: 50%;
-  border: 1px solid rgba(9, 201, 239, 0.826);
-  animation: orbitRotate linear infinite;
-}
-
-.orbit.slow {
-  width: 520px;
-  height: 520px;
-  animation-duration: 60s;
-}
-
-.orbit.fast {
-  width: 720px;
-  height: 720px;
-  animation-duration: 90s;
-}
-
-.orbit .planet {
-  position: absolute;
-  top: -6px;
-  left: 50%;
-  width: 12px;
-  height: 12px;
-  background: rgba(168,85,247,0.9);
-  border-radius: 50%;
-  transform: translateX(-50%);
-  box-shadow: 0 0 25px rgba(20, 230, 249, 0.9);
-}
-
-/* ================= MOBILE SAFETY ================= */
-@media (max-width: 768px) {
-  .car-trail,
-  .orbit-wrapper {
-    display: none;
-  }
-}
-
-.parallax-slow {
-  transform: translate(
-    calc(var(--px) * 0.3),
-    calc(var(--py) * 0.3)
-  );
-}
-
-.parallax-medium {
-  transform: translate(
-    calc(var(--px) * 0.6),
-    calc(var(--py) * 0.6)
-  );
-}
-
-.parallax-fast {
-  transform: translate(
-    calc(var(--px) * 1),
-    calc(var(--py) * 1)
-  );
-}
-
-.parallax-transition {
-  transition: transform 0.15s ease-out;
-}
-
-/* =========================================================
-   =============== ADDITIONS START HERE ====================
-   ========================================================= */
-
-/* ===== GLOBAL PARALLAX VARIABLES ===== */
-:root {
-  --px: 0px;
-  --py: 0px;
-  --mx: 50vw;
-  --my: 50vh;
-}
-
-/* ===== GPU ACCELERATION FOR SMOOTH MOTION ===== */
-.parallax-slow,
-.parallax-medium,
-.parallax-fast,
-.parallax-transition {
-  will-change: transform;
-}
-
-/* ===== MOUSE FOLLOWING GLOW SUPPORT ===== */
-.mouse-glow {
-  mix-blend-mode: screen;
-  will-change: transform;
-  filter: blur(140px);
-}
-
-/* ===== CINEMATIC VIGNETTE (DEPTH BOOST) ===== */
+/* Subtle CRT scanline texture */
 body::after {
   content: "";
   position: fixed;
   inset: 0;
-  pointer-events: none;
-  background: radial-gradient(
-    circle at center,
-    transparent 40%,
-    rgba(242, 242, 242, 0)
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0) 0px,
+    rgba(255, 255, 255, 0) 3px,
+    rgba(0, 0, 0, 0.16) 4px
   );
+  pointer-events: none;
   z-index: 0;
 }
 
-/* ===== ISOLATE CONTENT FROM GLOW ===== */
-main,
-section {
-  isolation: isolate;
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-/* ===== SAFETY: DISABLE HEAVY EFFECTS ON MOBILE ===== */
-@media (max-width: 768px) {
-  .mouse-glow {
+/* Skip to content link */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 1rem;
+  z-index: 100;
+  background: var(--accent-green);
+  color: var(--bg-primary);
+  padding: 0.625rem 1rem;
+  border-radius: 0.5rem;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 700;
+  font-size: 0.875rem;
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+  top: 1rem;
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+
+/* Accessible focus rings */
+:focus-visible {
+  outline: 2px solid var(--accent-green);
+  outline-offset: 3px;
+}
+
+/* Dark glass terminal card */
+.terminal-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-neon);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.terminal-card:hover {
+  border-color: rgba(0, 255, 65, 0.55);
+  box-shadow: 0 0 24px rgba(0, 255, 65, 0.14);
+}
+
+/* Subtle cursor glow on pointer devices only */
+.cursor-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 340px;
+  height: 340px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(0, 255, 65, 0.12), transparent 65%);
+  pointer-events: none;
+  transform: translate3d(calc(var(--mx) - 170px), calc(var(--my) - 170px), 0);
+  z-index: 1;
+  will-change: transform;
+}
+
+@media (hover: none), (pointer: coarse), (max-width: 768px) {
+  .cursor-glow {
     display: none;
   }
 }
 
-/* ================= STRICT HR MODE ================= */
-.hr-mode video {
-  display: none;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .cursor-glow {
+    display: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
-.hr-mode .cursor-particles,
-.hr-mode .cursor-glow {
-  display: none;
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
 }
 
-.hr-mode .neon-glow {
-  box-shadow: none !important;
+::-webkit-scrollbar-track {
+  background: #04070a;
 }
 
-/* ================= CREATIVE MODE ================= */
-.creative-mode video {
-  display: block;
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 255, 65, 0.28);
+  border-radius: 4px;
 }
 
-.creative-mode .cursor-particles,
-.creative-mode .cursor-glow {
-  display: block;
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 255, 65, 0.55);
 }
-
-.cursor-glow {
-  position: fixed;
-  width: 300px;
-  height: 300px;
-  background: radial-gradient(circle, rgba(34,197,94,0.25), transparent 60%);
-  pointer-events: none;
-  transform: translate(-50%, -50%);
-  z-index: 0;
-}
-
-.disable-bg-video video {
-  display: none !important;
-}
-

@@ -1,16 +1,26 @@
-import { motion } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 
-export default function Section({ id, children }) {
+export default function Section({ id, children, className = "" }) {
+  const shouldReduceMotion = useReducedMotion();
+
+  if (shouldReduceMotion) {
+    return (
+      <section id={id} className={`w-full scroll-mt-24 ${className}`}>
+        {children}
+      </section>
+    );
+  }
+
   return (
-    <motion.section
+    <m.section
       id={id}
-      initial={{ x: -80, opacity: 0 }}
-      whileInView={{ x: 0, opacity: 1 }}
-      transition={{ duration: 0.6, ease: "easeOut" }}
-      viewport={{ once: true, margin: "-100px" }}
-      className="w-full"
+      initial={{ y: 20, opacity: 0 }}
+      whileInView={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.4, ease: "easeOut" }}
+      viewport={{ once: true, amount: 0.1 }}
+      className={`w-full scroll-mt-24 ${className}`}
     >
       {children}
-    </motion.section>
+    </m.section>
   );
 }

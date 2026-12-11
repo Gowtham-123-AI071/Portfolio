@@ -1,186 +1,339 @@
-import { FaEnvelope, FaPhoneAlt, FaMapMarkerAlt, FaPaperPlane } from "react-icons/fa";
+import { useState } from "react";
+import {
+  FaCheckCircle,
+  FaEnvelope,
+  FaExclamationTriangle,
+  FaGithub,
+  FaLinkedin,
+  FaMapMarkerAlt,
+  FaPaperPlane,
+  FaPhoneAlt,
+} from "react-icons/fa";
+import { profile } from "../data/profile";
+import GlassCard from "./GlassCard";
+import SectionHeader from "./SectionHeader";
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function Contact() {
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    subject: "",
+    message: "",
+    botcheck: false,
+  });
+  const [errors, setErrors] = useState({});
+  const [status, setStatus] = useState("idle"); // idle | submitting | success | error
+  const [statusMessage, setStatusMessage] = useState("");
+
+  const validate = () => {
+    const next = {};
+    if (formData.name.trim().length < 2) {
+      next.name = "Please enter your name (at least 2 characters).";
+    }
+    if (!EMAIL_RE.test(formData.email.trim())) {
+      next.email = "Please enter a valid email address.";
+    }
+    if (formData.message.trim().length < 10) {
+      next.message = "Please enter a message (at least 10 characters).";
+    }
+    setErrors(next);
+    return Object.keys(next).length === 0;
+  };
+
+  const handleChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: type === "checkbox" ? checked : value,
+    }));
+    if (errors[name]) {
+      setErrors((prev) => ({ ...prev, [name]: undefined }));
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (status === "submitting") return;
+
+    // Honeypot check: quietly ignore automated bot submissions
+    if (formData.botcheck) {
+      setStatus("success");
+      setStatusMessage("Message received.");
+      return;
+    }
+
+    if (!validate()) return;
+
+    const accessKey = import.meta.env.VITE_WEB3FORMS_KEY;
+    if (!accessKey) {
+      setStatus("error");
+      setStatusMessage(
+        `Form key is not configured (VITE_WEB3FORMS_KEY). Please email me directly at ${profile.email}.`
+      );
+      return;
+    }
+
+    setStatus("submitting");
+    setStatusMessage("");
+
+    try {
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          access_key: accessKey,
+          name: formData.name.trim(),
+          email: formData.email.trim(),
+          subject: formData.subject.trim() || `Portfolio inquiry from ${formData.name.trim()}`,
+          message: formData.message.trim(),
+          botcheck: false,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok && data.success) {
+        setStatus("success");
+        setStatusMessage("Message transmitted successfully. I will reply within 24 hours.");
+        setFormData({
+          name: "",
+          email: "",
+          subject: "",
+          message: "",
+          botcheck: false,
+        });
+      } else {
+        setStatus("error");
+        setStatusMessage(data.message || "Transmission failed. Please try again or email directly.");
+      }
+    } catch {
+      setStatus("error");
+      setStatusMessage("Network error while sending message. Please try again shortly.");
+    }
+  };
+
   return (
-    <section
-      id="contact"
-      className="py-32 bg-white"
-    >
-      <div className="max-w-6xl mx-auto px-6">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-20 sm:py-24">
+      <SectionHeader
+        index="07"
+        command="./send_message.sh"
+        title="Contact"
+        subtitle="Open to software engineering, backend, and AI/ML internships or full-time opportunities."
+      />
 
-        <div className="grid md:grid-cols-2 gap-10 items-start">
-
-          {/* ================= LEFT PANEL ================= */}
-          <div className="space-y-6">
-
-            {/* Ready to Connect Card */}
-            <div className="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-100 rounded-3xl p-8 shadow-lg">
-              <h2 className="text-2xl font-bold text-blue-600">
-                Ready to Connect?
-              </h2>
-
-              <p className="mt-3 text-gray-700 leading-relaxed">
-                Whether you're looking to build the next big thing, need a reliable
-                developer for your team, or just want to chat about the latest tech
-                trends – <span className="text-blue-600 font-semibold">I'm all ears!</span>
-              </p>
-
-              <div className="mt-5 flex items-center gap-3 text-sm text-gray-600">
-                <FaPaperPlane className="text-blue-500" />
-                Usually responds within 24 hours
-              </div>
-            </div>
-
-            {/* Info Cards */}
-            <div className="space-y-4">
-
-              <div className="flex items-center gap-4 bg-white rounded-2xl p-5 shadow border">
-                <div className="w-12 h-12 flex items-center justify-center rounded-xl bg-blue-100 text-blue-600">
-                  <FaEnvelope size={20} />
-                </div>
-                <div>
-                  <p className="font-semibold text-gray-900">Email</p>
-                  <p className="text-gray-600 text-sm">
-                    gowthammysonrgr@gmail.com
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-4 bg-white rounded-2xl p-5 shadow border">
-                <div className="w-12 h-12 flex items-center justify-center rounded-xl bg-green-100 text-green-600">
-                  <FaPhoneAlt size={20} />
-                </div>
-                <div>
-                  <p className="font-semibold text-gray-900">Phone</p>
-                  <p className="text-gray-600 text-sm">
-                    (+91) 9964483561
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-4 bg-white rounded-2xl p-5 shadow border">
-                <div className="w-12 h-12 flex items-center justify-center rounded-xl bg-purple-100 text-purple-600">
-                  <FaMapMarkerAlt size={20} />
-                </div>
-                <div>
-                  <p className="font-semibold text-gray-900">Location</p>
-                  <p className="text-gray-600 text-sm">
-                    Bengaluru,Karnataka,India
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* ================= SOCIAL IMAGES SECTION ================= */}
-            <div className="bg-blue-50 rounded-3xl p-6">
-              <p className="font-semibold text-gray-900 mb-4">
-                Let’s Connect on Social
-              </p>
-
-              <div className="flex gap-4 items-center">
-
-                <a
-                  href="https://github.com/Gowtham-123-AI071"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-14 h-14 rounded-xl bg-white shadow flex items-center justify-center hover:scale-110 transition"
-                >
-                  <img
-                    src="/images/github.png"
-                    alt="GitHub"
-                    className="w-7 h-7 object-contain"
-                  />
-                </a>
-
-                <a
-                  href="https://www.linkedin.com/in/gowtham-r-0ab8073a6/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-14 h-14 rounded-xl bg-white shadow flex items-center justify-center hover:scale-110 transition"
-                >
-                  <img
-                    src="/images/linkedin.jpg"
-                    alt="LinkedIn"
-                    className="w-7 h-7 object-contain"
-                  />
-                </a>
-
-                <a
-                  href="mailto:gowthammysonrgr@gmail.com"
-                  className="w-14 h-14 rounded-xl bg-white shadow flex items-center justify-center hover:scale-110 transition"
-                >
-                  <img
-                    src="/images/email.png"
-                    alt="Email"
-                    className="w-7 h-7 object-contain"
-                  />
-                </a>
-
-              </div>
-            </div>
-          </div>
-
-          {/* ================= RIGHT PANEL (FORM) ================= */}
-          <div className="bg-white rounded-3xl shadow-xl p-10 border">
-
-            <h3 className="text-2xl font-bold text-blue-600 flex items-center gap-3">
-              <FaPaperPlane />
-              Drop me a line!
+      <div className="flex flex-col lg:grid lg:grid-cols-12 gap-8 items-start">
+        {/* Left column: direct info & social links */}
+        <div className="w-full min-w-0 lg:col-span-5 space-y-4">
+          <GlassCard>
+            <h3 className="font-mono text-lg font-bold text-terminal-green">
+              Ready to Connect?
             </h3>
+            <p className="mt-2 text-sm sm:text-base text-gray-300 leading-relaxed">
+              Looking for a backend or AI/ML engineer to join your team, or want to collaborate on a project? Drop a message and I will respond promptly.
+            </p>
+            <p className="mt-4 inline-flex items-center gap-2 font-mono text-xs text-terminal-cyan">
+              <FaPaperPlane aria-hidden="true" />
+              <span>Typical response time: &lt; 24 hours</span>
+            </p>
+          </GlassCard>
 
-            <form
-              action="https://api.web3forms.com/submit"
-              method="POST"
-              className="mt-8 grid gap-5"
-            >
-              <input
-                type="hidden"
-                name="access_key"
-                value="45db45f8-c45e-4a03-b026-73b29669d45d"
-              />
+          <GlassCard className="p-4 flex items-center gap-4">
+            <div className="w-11 h-11 rounded-xl bg-terminal-green/10 border border-terminal-green/35 text-terminal-green flex items-center justify-center shrink-0">
+              <FaEnvelope aria-hidden="true" />
+            </div>
+            <div className="min-w-0">
+              <p className="font-mono text-xs text-gray-400">Email</p>
+              <a
+                href={`mailto:${profile.email}`}
+                className="text-sm sm:text-base font-medium text-gray-100 hover:text-terminal-green transition-colors break-all"
+              >
+                {profile.email}
+              </a>
+            </div>
+          </GlassCard>
 
-              <input
-                type="text"
-                name="name"
-                required
-                placeholder="Your Name"
-                className="w-full px-5 py-3 rounded-xl border bg-white text-gray-900 placeholder-gray-400 outline-none focus:border-blue-500"
-              />
+          <GlassCard className="p-4 flex items-center gap-4">
+            <div className="w-11 h-11 rounded-xl bg-terminal-cyan/10 border border-terminal-cyan/35 text-terminal-cyan flex items-center justify-center shrink-0">
+              <FaPhoneAlt aria-hidden="true" />
+            </div>
+            <div>
+              <p className="font-mono text-xs text-gray-400">Phone</p>
+              <a
+                href={`tel:${profile.phone.replace(/\s+/g, "")}`}
+                className="text-sm sm:text-base font-medium text-gray-100 hover:text-terminal-cyan transition-colors"
+              >
+                {profile.phone}
+              </a>
+            </div>
+          </GlassCard>
 
-              <input
-                type="email"
-                name="email"
-                required
-                placeholder="Your Email"
-                className="w-full px-5 py-3 rounded-xl border bg-white text-gray-900 placeholder-gray-400 outline-none focus:border-blue-500"
-              />
+          <GlassCard className="p-4 flex items-center gap-4">
+            <div className="w-11 h-11 rounded-xl bg-terminal-magenta/10 border border-terminal-magenta/35 text-terminal-magenta flex items-center justify-center shrink-0">
+              <FaMapMarkerAlt aria-hidden="true" />
+            </div>
+            <div>
+              <p className="font-mono text-xs text-gray-400">Location</p>
+              <p className="text-sm sm:text-base font-medium text-gray-100">
+                {profile.location}
+              </p>
+            </div>
+          </GlassCard>
 
+          <GlassCard className="p-5">
+            <p className="font-mono text-xs text-gray-400 mb-3">Profiles</p>
+            <div className="flex flex-wrap gap-3">
+              <a
+                href={profile.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub profile"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-terminal-green/35 bg-[#04070a] text-gray-100 hover:text-terminal-green hover:border-terminal-green font-mono text-xs font-semibold transition-colors"
+              >
+                <FaGithub aria-hidden="true" size={16} />
+                <span>GitHub</span>
+              </a>
+              <a
+                href={profile.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn profile"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-terminal-cyan/35 bg-[#04070a] text-gray-100 hover:text-terminal-cyan hover:border-terminal-cyan font-mono text-xs font-semibold transition-colors"
+              >
+                <FaLinkedin aria-hidden="true" size={16} />
+                <span>LinkedIn</span>
+              </a>
+            </div>
+          </GlassCard>
+        </div>
+
+        {/* Right column: Web3Forms fetch() form */}
+        <GlassCard className="w-full min-w-0 lg:col-span-7 p-6 sm:p-8">
+          <h3 className="font-mono text-xl font-bold text-white flex items-center gap-2.5">
+            <FaPaperPlane aria-hidden="true" className="text-terminal-green" />
+            <span>Drop me a line</span>
+          </h3>
+
+          <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
+            {/* Honeypot field */}
+            <input
+              type="checkbox"
+              name="botcheck"
+              checked={formData.botcheck}
+              onChange={handleChange}
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              className="hidden"
+            />
+
+            <div className="grid sm:grid-cols-2 gap-5">
+              <div>
+                <label htmlFor="contact-name" className="block font-mono text-xs text-gray-300 mb-1.5">
+                  Name <span className="text-terminal-green">*</span>
+                </label>
+                <input
+                  id="contact-name"
+                  type="text"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  required
+                  placeholder="Your name"
+                  aria-invalid={Boolean(errors.name)}
+                  className="w-full px-4 py-3 rounded-xl border border-terminal-green/25 bg-[#04070a] text-gray-100 placeholder-gray-500 font-sans text-sm focus:border-terminal-green focus:outline-none"
+                />
+                {errors.name && (
+                  <p className="mt-1.5 font-mono text-xs text-rose-400">{errors.name}</p>
+                )}
+              </div>
+
+              <div>
+                <label htmlFor="contact-email" className="block font-mono text-xs text-gray-300 mb-1.5">
+                  Email <span className="text-terminal-green">*</span>
+                </label>
+                <input
+                  id="contact-email"
+                  type="email"
+                  name="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  required
+                  placeholder="you@example.com"
+                  aria-invalid={Boolean(errors.email)}
+                  className="w-full px-4 py-3 rounded-xl border border-terminal-green/25 bg-[#04070a] text-gray-100 placeholder-gray-500 font-sans text-sm focus:border-terminal-green focus:outline-none"
+                />
+                {errors.email && (
+                  <p className="mt-1.5 font-mono text-xs text-rose-400">{errors.email}</p>
+                )}
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="contact-subject" className="block font-mono text-xs text-gray-300 mb-1.5">
+                Subject
+              </label>
               <input
+                id="contact-subject"
                 type="text"
                 name="subject"
-                placeholder="Subject"
-                className="w-full px-5 py-3 rounded-xl border bg-white text-gray-900 placeholder-gray-400 outline-none focus:border-blue-500"
+                value={formData.subject}
+                onChange={handleChange}
+                placeholder="Role, project collaboration, or inquiry"
+                className="w-full px-4 py-3 rounded-xl border border-terminal-green/25 bg-[#04070a] text-gray-100 placeholder-gray-500 font-sans text-sm focus:border-terminal-green focus:outline-none"
               />
+            </div>
 
+            <div>
+              <label htmlFor="contact-message" className="block font-mono text-xs text-gray-300 mb-1.5">
+                Message <span className="text-terminal-green">*</span>
+              </label>
               <textarea
+                id="contact-message"
                 name="message"
-                rows="5"
+                rows={5}
+                value={formData.message}
+                onChange={handleChange}
                 required
-                placeholder="Your Message"
-                className="w-full px-5 py-3 rounded-xl border bg-white text-gray-900 placeholder-gray-400 outline-none focus:border-blue-500 resize-none"
+                placeholder="Tell me about the opportunity or what you'd like to build..."
+                aria-invalid={Boolean(errors.message)}
+                className="w-full px-4 py-3 rounded-xl border border-terminal-green/25 bg-[#04070a] text-gray-100 placeholder-gray-500 font-sans text-sm focus:border-terminal-green focus:outline-none resize-y"
               />
+              {errors.message && (
+                <p className="mt-1.5 font-mono text-xs text-rose-400">{errors.message}</p>
+              )}
+            </div>
 
-              <button
-                type="submit"
-                className="w-full py-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold shadow-lg hover:scale-[1.02] transition"
-              >
-                Send Message →
-              </button>
-            </form>
-          </div>
+            <button
+              type="submit"
+              disabled={status === "submitting"}
+              className="w-full py-3.5 px-6 rounded-xl bg-terminal-green text-terminal-bg font-mono font-bold text-sm hover:shadow-neon-strong disabled:opacity-60 disabled:cursor-not-allowed transition-all inline-flex items-center justify-center gap-2"
+            >
+              <FaPaperPlane aria-hidden="true" />
+              <span>{status === "submitting" ? "Transmitting..." : "Send Message"}</span>
+            </button>
 
-        </div>
+            <div aria-live="polite" className="min-h-[1.5rem]">
+              {status === "success" && (
+                <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-terminal-green/10 border border-terminal-green/40 text-terminal-green font-mono text-xs">
+                  <FaCheckCircle aria-hidden="true" className="mt-0.5 shrink-0" />
+                  <span>{statusMessage}</span>
+                </div>
+              )}
+              {status === "error" && (
+                <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/40 text-rose-300 font-mono text-xs">
+                  <FaExclamationTriangle aria-hidden="true" className="mt-0.5 shrink-0" />
+                  <span>{statusMessage}</span>
+                </div>
+              )}
+            </div>
+          </form>
+        </GlassCard>
       </div>
-    </section>
+    </div>
   );
 }
